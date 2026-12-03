@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sa Bàn Tiệc Cưới 3D - An &amp; Bình</title>
+  <meta name="description" content="Sa bàn tiệc cưới ngoài trời 3D tương tác của An &amp; Bình với đồ họa PBR, ánh sáng Hoàng hôn, Tiệc tối lung linh và 6 góc nhìn tham quan." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" />
+  <link rel="stylesheet" href="./assets/style.min.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body data-mood="sunset">
+  <div id="canvas-wrap" aria-label="Khung hiển thị 3D sa bàn tiệc cưới An và Bình"></div>
+
+  <!-- 3D Hotspot Overlay Layer -->
+  <div id="pins-layer" aria-hidden="false"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loader" role="status" aria-live="polite">
+    <div class="loader-card">
+      <div class="loader-ring"></div>
+      <div class="loader-eyebrow">SA BÀN 3D TƯƠNG TÁC</div>
+      <h1 class="loader-title">An &amp; Bình</h1>
+      <p class="loader-sub" id="loader-status">Đang dựng cảnh 3D và ánh sáng...</p>
+      <div class="loader-bar"><span id="loader-progress"></span></div>
+    </div>
+  </div>
+
+  <!-- Top Left Brand Pill -->
+  <header class="hud hud-brand" id="hud-brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M12 20.5s-7-4.5-9.2-8.4C1.2 9.2 2.6 5.5 6.2 5c2.2-.3 4.2.8 5.8 2.8C13.6 5.8 15.6 4.7 17.8 5c3.6.5 5 4.2 3.4 7.1C19 16 12 20.5 12 20.5Z" />
+      </svg>
+    </div>
+    <div class="brand-text">
+      <div class="brand-eyebrow">SA BÀN TIỆC CƯỚI 3D</div>
+      <div class="brand-title">An &amp; Bình <span class="brand-meta">· 8 bàn · 80 khách</span></div>
+    </div>
+  </header>
+
+  <!-- Top Right Controls -->
+  <div class="hud hud-actions" id="hud-actions">
+    <div class="mood-group" role="group" aria-label="Chế độ ánh sáng">
+      <button class="mood-btn active" data-mood="sunset" title="Ánh nắng hoàng hôn vàng ấm">
+        <span class="dot dot-sunset"></span><span>Hoàng hôn</span>
+      </button>
+      <button class="mood-btn" data-mood="night" title="Tiệc tối lung linh với 196 bóng đèn dây">
+        <span class="dot dot-night"></span><span>Tiệc tối</span>
+      </button>
+      <button class="mood-btn" data-mood="day" title="Ban ngày trong trẻo xem rõ bố cục">
+        <span class="dot dot-day"></span><span>Ban ngày</span>
+      </button>
+    </div>
+
+    <div class="icon-group" role="group" aria-label="Tiện ích xem 3D">
+      <button class="icon-btn active" id="btn-pins" title="Hiện hoặc ẩn nhãn khu vực (L)" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 21s6-5.6 6-10.5a6 6 0 1 0-12 0C6 15.4 12 21 12 21Z"/>
+          <circle cx="12" cy="10.5" r="2.2"/>
+        </svg>
+        <span class="btn-label">Khu vực</span>
+      </button>
+      <button class="icon-btn active" id="btn-anim" title="Bật hoặc tắt hiệu ứng chuyển động (Space)" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 3v3m0 12v3M4.9 6.2l2.1 2.1m10 7.4 2.1 2.1M3 12h3m12 0h3M4.9 17.8l2.1-2.1m10-7.4 2.1-2.1"/>
+        </svg>
+        <span class="btn-label">Hiệu ứng</span>
+      </button>
+      <button class="icon-btn" id="btn-tour" title="Tự động xoay tham quan quanh sa bàn (T)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <path d="M21 3v6h-6"/>
+        </svg>
+        <span class="btn-label">Tự xoay</span>
+      </button>
+      <button class="icon-btn" id="btn-shot" title="Lưu ảnh chụp màn hình HD (.png)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 8a2 2 0 0 1 2-2h2.2l1.3-1.8A1.5 1.5 0 0 1 10.7 3.5h2.6a1.5 1.5 0 0 1 1.2.7L15.8 6H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/>
+          <circle cx="12" cy="13" r="3.4"/>
+        </svg>
+        <span class="btn-label">Chụp ảnh</span>
+      </button>
+      <button class="icon-btn" id="btn-clean" title="Ẩn gọn thanh điều khiển (H)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Info Card when clicking a zone -->
+  <aside class="zone-card hidden" id="zone-card" aria-live="polite">
+    <button class="zone-close" id="zone-close" aria-label="Đóng thông tin khu vực">&times;</button>
+    <div class="zone-tag" id="zone-tag">KHU VỰC</div>
+    <h2 class="zone-title" id="zone-title">Toàn cảnh lễ cưới</h2>
+    <p class="zone-desc" id="zone-desc"></p>
+    <div class="zone-chips" id="zone-chips"></div>
+  </aside>
+
+  <!-- Bottom Camera Dock -->
+  <nav class="hud hud-dock" id="hud-dock" aria-label="Góc nhìn tham quan">
+    <button class="cam-btn active" data-cam="overview">1. Toàn cảnh</button>
+    <button class="cam-btn" data-cam="welcome">2. Sảnh đón</button>
+    <button class="cam-btn" data-cam="arch">3. Cổng hoa</button>
+    <button class="cam-btn" data-cam="photobooth">4. Photobooth</button>
+    <button class="cam-btn" data-cam="banquet">5. Tiệc &amp; Sàn nhảy</button>
+    <button class="cam-btn" data-cam="top">6. Mặt bằng</button>
+  </nav>
+
+  <!-- Subtle Hint Bar -->
+  <div class="hud hud-hint" id="hud-hint">
+    Kéo chuột để xoay · Cuộn để thu phóng · Chuột phải để di chuyển · Phím 1-6 đổi góc nhìn
+  </div>
+
+  <!-- Restore HUD pill when in clean mode -->
+  <button class="restore-hud hidden" id="btn-restore" title="Hiện lại điều khiển (H)">
+    Hiện điều khiển
+  </button>
+
+  <!-- Toast feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./assets/app.js"></script>
+</body>
+</html>
